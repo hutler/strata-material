@@ -1,0 +1,41 @@
+{
+  "method": "24 evenly spaced light azimuths. RMS of 3x3 binomial high-pass on neutral relighting, over all pixels and angles, gray levels 0-255.",
+  "materials": {
+    "limewash": {
+      "baseline_hf_rms": 6.281,
+      "final_hf_rms": 10.146,
+      "change_percent": 61.5,
+      "azimuths_with_increased_detail": 24,
+      "demo_crop_xywh": [
+        148,
+        96,
+        258,
+        258
+      ]
+    },
+    "iron": {
+      "baseline_hf_rms": 2.604,
+      "final_hf_rms": 4.576,
+      "change_percent": 75.7,
+      "azimuths_with_increased_detail": 24,
+      "demo_crop_xywh": [
+        65,
+        63,
+        258,
+        258
+      ]
+    },
+    "paving": {
+      "baseline_hf_rms": 3.489,
+      "final_hf_rms": 7.177,
+      "change_percent": 105.7,
+      "azimuths_with_increased_detail": 24,
+      "demo_crop_xywh": [
+        351,
+        138,
+        258,
+        258
+      ]
+    }
+  }
+}

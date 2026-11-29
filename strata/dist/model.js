@@ -19,7 +19,9 @@ export const controls = {
   ],
   height: [
     slider('contrast', 'Контраст', 1.3, 0.1, 4, 0.05),
-    slider('detail', 'Детализация', 0.5, 0, 1, 0.01),
+    slider('coarse', 'Крупная форма', 1, 0, 3, 0.05),
+    slider('medium', 'Средние детали', 1, 0, 3, 0.05),
+    slider('fine', 'Мелкое зерно', 1, 0, 3, 0.05),
     toggle('invert', 'Инвертировать высоту'),
     toggle('fromNormal', 'Высота из загруженных нормалей'),
   ],
@@ -48,10 +50,35 @@ export const controls = {
     toggle('invert', 'Инвертировать маску'),
   ],
 };
-export const defaultSettings = () =>
-  Object.fromEntries(
+export const defaultMask = (index) => ({ color: null, tolerance: 20, offset: index === 0 ? -0.55 : 0.25 });
+export const defaultSettings = () => {
+  const settings = Object.fromEntries(
     maps.map(({ id }) => [id, Object.fromEntries(controls[id].map(({ key, value }) => [key, value]))]),
   );
+  settings.height.masks = [defaultMask(0), defaultMask(1)];
+  return settings;
+};
+
+export function checkedMasks(masks) {
+  if (!Array.isArray(masks) || masks.length !== 2) throw Error('Ожидаются два слота цветовых образцов.');
+  return masks.map((mask) => {
+    if (
+      !mask ||
+      !(mask.color === null || (typeof mask.color === 'string' && /^#[\da-f]{6}$/i.test(mask.color))) ||
+      !Number.isFinite(mask.tolerance) ||
+      mask.tolerance < 1 ||
+      mask.tolerance > 100 ||
+      !Number.isFinite(mask.offset) ||
+      Math.abs(mask.offset) > 1
+    )
+      throw Error('Некорректные параметры цветовой маски.');
+    return { color: mask.color?.toLowerCase() ?? null, tolerance: mask.tolerance, offset: mask.offset };
+  });
+}
+
+export function legacyFine(detail) {
+  return 0.25 + 1.5 * checkedValue({ name: 'Детализация', value: 0.5, min: 0, max: 1 }, detail);
+}
 
 export function checkedValue(spec, value) {
   if (typeof spec.value === 'boolean' && typeof value === 'boolean') return value;
@@ -65,3 +92,11 @@ export const examples = [
   { id: 'wood', name: 'Древесина', file: 'wood.jpg', group: 'Дерево' },
   { id: 'brick', name: 'Кирпичная кладка', file: 'brick.jpg', group: 'Кирпич' },
 ];
+
+export function brickRelief() {
+  const settings = defaultSettings().height;
+  Object.assign(settings, { coarse: 0.7, medium: 2.1, fine: 0.35 });
+  // A 3×3 sample from the vertical mortar joint at (194, 404) in brick.jpg.
+  settings.masks[0] = { color: '#7f7b75', tolerance: 20, offset: -0.76 };
+  return settings;
+}

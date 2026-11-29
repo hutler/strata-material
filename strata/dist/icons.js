@@ -1,4 +1,5 @@
 const paths = {
+  pipette: '<path d="m14 6 4 4M12 8l4 4-8.5 8.5H4v-3.6zM13.4 6.6l3.8-3.8a2.1 2.1 0 0 1 3 3l-3.8 3.8"/>',
   workspace: '<rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 9h18M9 9v12"/>',
   grid: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
   help: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 0 1 5 .2c0 2-2.5 2-2.5 4M12 16.8v.1"/>',

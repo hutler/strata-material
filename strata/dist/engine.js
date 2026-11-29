@@ -1,3 +1,5 @@
+import { colorMask } from './color-mask.js';
+import { legacyFine } from './model.js';
 const clamp = (x, lo = 0, hi = 1) => Math.max(lo, Math.min(hi, x));
 const wrap = (n, size) => ((n % size) + size) % size;
 const byte = (x) => Math.round(255 * clamp(x));
@@ -169,11 +171,23 @@ export function generate({ width: w, height: h, source, overrides = {}, settings
       }
       estimate = field.map((v) => (v - (min + max) / 2) / Math.max(0.05, max - min));
     }
-    const low = blur(estimate, w, h, Math.max(1, Math.round(Math.min(w, h) / 160)));
+    const fineRadius = Math.max(1, Math.round(Math.min(w, h) / 160));
+    const low = blur(estimate, w, h, fineRadius);
+    const coarse = blur(low, w, h, fineRadius * 4);
+    const fineGain = s.height.fine ?? legacyFine(s.height.detail ?? 0.5);
     const gain = s.height.contrast * (s.height.invert ? -1 : 1);
-    heights = estimate.map((v, i) =>
-      clamp(0.5 + gain * (low[i] + (v - low[i]) * (0.25 + s.height.detail * 1.5))),
-    );
+    const masks = (s.height.masks ?? [])
+      .filter((mask) => mask.color && mask.offset !== 0)
+      .map((mask) => ({ weights: colorMask(base, mask), offset: mask.offset }));
+    heights = estimate.map((v, i) => {
+      const relief =
+        coarse[i] * (s.height.coarse ?? 1) +
+        (low[i] - coarse[i]) * (s.height.medium ?? 1) +
+        (v - low[i]) * fineGain;
+      let height = clamp(0.5 + gain * relief);
+      for (const { weights, offset } of masks) height += offset * (weights[i] / 255);
+      return clamp(height);
+    });
   }
   out.height = grayImage(heights);
   const normal = loaded.normal ?? new Uint8ClampedArray(count * 4);

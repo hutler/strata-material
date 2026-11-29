@@ -1,4 +1,14 @@
-import { maps, controls, defaultSettings, checkedValue, examples } from './model.js';
+import {
+  maps,
+  controls,
+  defaultSettings,
+  checkedValue,
+  checkedMasks,
+  legacyFine,
+  examples,
+  brickRelief,
+} from './model.js';
+import { editMasks } from './mask-editor.js';
 import { MaterialView } from './view.js';
 import { icons } from './icons.js';
 import { decode, encode, pixelCanvas, download, zip, safeName, toDataURL, fromDataURL } from './files.js';
@@ -201,6 +211,48 @@ function renderControls() {
     hint.textContent = 'Используется загруженная карта. Чтобы вернуть генерацию, удалите её кнопкой внизу.';
     root.append(hint);
   }
+  if (id === 'height' && !loaded) {
+    const button = document.createElement('button');
+    button.id = 'edit-masks';
+    button.className = 'btn mask-launch';
+    const active = state.settings.height.masks.filter((mask) => mask.color).length;
+    button.innerHTML = icon('pipette') + 'Пипетка и маски <small>' + active + ' / 2</small>';
+    button.onclick = run(async () => {
+      const image = state.image;
+      await ready();
+      if (image !== state.image || state.selected !== 'height' || image.overrides.height) return;
+      editMasks({
+        show,
+        pixels: mapsReady.base,
+        width: image.width,
+        height: image.height,
+        masks: state.settings.height.masks,
+        onApply(masks) {
+          if (state.image !== image || image.overrides.height) {
+            toast('Материал изменился. Откройте пипетку для текущей карты.');
+            return;
+          }
+          state.settings.height.masks = masks;
+          renderControls();
+          queue();
+        },
+      });
+    });
+    root.append(button);
+    icons(button);
+    if (state.exampleId === 'brick') {
+      const preset = document.createElement('button');
+      preset.id = 'brick-relief';
+      preset.className = 'text-button mask-preset';
+      preset.textContent = 'Применить пример «Швы и сколы»';
+      preset.onclick = () => {
+        state.settings.height = brickRelief();
+        renderControls();
+        queue();
+      };
+      root.append(preset);
+    }
+  }
   for (const spec of controls[id]) {
     if (loaded && !(id === 'normal' && spec.key === 'dx')) continue;
     const val = state.settings[id][spec.key],
@@ -260,7 +312,7 @@ function renderControls() {
   }
 }
 function install(image, metadata, settings = defaultSettings(), seamless = false) {
-  Object.assign(state, metadata, { image, settings, seamless });
+  Object.assign(state, { exampleId: null }, metadata, { image, settings, seamless });
   mapsReady = null;
   $('material-name').textContent = state.name;
   $('category').textContent = state.category;
@@ -272,13 +324,22 @@ function install(image, metadata, settings = defaultSettings(), seamless = false
   selectMap(state.selected);
   queue(true);
 }
-async function loadExample(sample) {
+async function loadExample(sample, reliefDemo = false) {
   const token = ++inputToken;
   const response = await fetch('./assets/' + sample.file);
   if (!response.ok) throw Error('Не удалось открыть образец.');
   const img = await decode(await response.blob());
   if (token !== inputToken) return;
-  install({ ...img, overrides: {} }, { name: sample.name, filename: sample.file, category: sample.group });
+  const settings = defaultSettings();
+  if (reliefDemo) {
+    settings.height = brickRelief();
+    state.selected = 'height';
+  }
+  install(
+    { ...img, overrides: {} },
+    { exampleId: sample.id, name: sample.name, filename: sample.file, category: sample.group },
+    settings,
+  );
 }
 async function loadSource(file) {
   if (!file) return;
@@ -438,6 +499,9 @@ function validatedSettings(input) {
       const value = input?.[m.id]?.[spec.key];
       if (value !== undefined) out[m.id][spec.key] = checkedValue(spec, value);
     }
+  if (input?.height?.detail !== undefined && input.height.fine === undefined)
+    out.height.fine = legacyFine(input.height.detail);
+  if (input?.height?.masks !== undefined) out.height.masks = checkedMasks(input.height.masks);
   return out;
 }
 async function saveProject() {
@@ -566,8 +630,14 @@ $('export').onclick = exportDialog;
 function recipeText() {
   const rows = ['<strata version="1" seamless="' + state.seamless + '">'];
   for (const map of maps)
-    for (const [key, value] of Object.entries(state.settings[map.id]))
-      rows.push('  <set map="' + map.id + '" key="' + key + '" value="' + value + '"/>');
+    for (const { key } of controls[map.id])
+      rows.push(
+        '  <set map="' + map.id + '" key="' + key + '" value="' + state.settings[map.id][key] + '"/>',
+      );
+  for (const [i, mask] of state.settings.height.masks.entries())
+    rows.push(
+      `  <height-mask slot="${i + 1}" color="${mask.color ?? 'none'}" tolerance="${mask.tolerance}" offset="${mask.offset}"/>`,
+    );
   rows.push('</strata>');
   return rows.join('\n');
 }
@@ -584,9 +654,31 @@ function parseRecipe(xml) {
   };
   const seamless = root.hasAttribute('seamless') ? bool(root.getAttribute('seamless')) : state.seamless;
   for (const el of root.children) {
+    if (el.tagName === 'height-mask') {
+      const slot = el.getAttribute('slot'),
+        color = el.getAttribute('color');
+      if (
+        !['1', '2'].includes(slot) ||
+        !color ||
+        !el.getAttribute('tolerance')?.trim() ||
+        !el.getAttribute('offset')?.trim()
+      )
+        throw Error('Проверьте параметры цветовой маски.');
+      settings.height.masks[Number(slot) - 1] = {
+        color: color === 'none' ? null : color,
+        tolerance: Number(el.getAttribute('tolerance')),
+        offset: Number(el.getAttribute('offset')),
+      };
+      settings.height.masks = checkedMasks(settings.height.masks);
+      continue;
+    }
     const id = el.getAttribute('map'),
       key = el.getAttribute('key'),
       str = el.getAttribute('value');
+    if (el.tagName === 'set' && id === 'height' && key === 'detail' && str?.trim()) {
+      settings.height.fine = legacyFine(Number(str));
+      continue;
+    }
     const spec = maps.some((m) => m.id === id) && controls[id].find((c) => c.key === key);
     if (el.tagName !== 'set' || !spec || str === null || !str.trim())
       throw Error('Неизвестная команда или параметр рецепта.');
@@ -697,9 +789,12 @@ $('project').onclick = () => {
 buildCards();
 selectMap('normal');
 icons();
-loadExample(examples[0]).catch((e) => {
-  jobError = e.message;
-  status('Не удалось открыть образец');
-  notifyWaiters();
-  report(e);
-});
+const reliefDemo = new URLSearchParams(location.search).get('example') === 'brick-relief';
+loadExample(reliefDemo ? examples.find((sample) => sample.id === 'brick') : examples[0], reliefDemo).catch(
+  (e) => {
+    jobError = e.message;
+    status('Не удалось открыть образец');
+    notifyWaiters();
+    report(e);
+  },
+);

@@ -4,6 +4,7 @@
   "Category": "Materials",
   "Description": "Strata PBR material gallery",
   "Plugins": [
+    {"Name": "GeometryScripting", "Enabled": true},
     {"Name": "PythonScriptPlugin", "Enabled": true},
     {"Name": "EditorScriptingUtilities", "Enabled": true},
     {"Name": "AndroidFileServer", "Enabled": false}

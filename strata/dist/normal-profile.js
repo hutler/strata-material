@@ -1,6 +1,6 @@
 // Periodic, separable Gaussian convolution of scalar data. Pad one scanline
 // at a time to avoid modulo operations in the inner kernel loop.
-function gaussian(values, w, h, sigma) {
+export function gaussian(values, w, h, sigma) {
   if (sigma < 0.2) return values;
   const radius = Math.ceil(3 * sigma);
   const kernel = Float64Array.from({ length: 2 * radius + 1 }, (_, i) =>

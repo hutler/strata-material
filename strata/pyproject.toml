@@ -1,0 +1,32 @@
+[build-system]
+requires = ["hatchling>=1.24"]
+build-backend = "hatchling.build"
+
+[project]
+name = "strata-material"
+version = "0.2.0"
+description = "Generate and compare PBR texture maps using the Strata material engine"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = ["Pillow>=10", "numpy>=1.26"]
+
+[project.scripts]
+strata = "strata_material.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["strata_material"]
+
+[tool.hatch.build.targets.wheel.force-include]
+"dist/engine.js" = "strata_material/core/engine.js"
+"dist/model.js" = "strata_material/core/model.js"
+"dist/color-mask.js" = "strata_material/core/color-mask.js"
+"dist/normal-profile.js" = "strata_material/core/normal-profile.js"
+"dist/face-pits.js" = "strata_material/core/face-pits.js"
+"package.json" = "strata_material/core/package.json"
+"skills/strata-material/SKILL.md" = "strata_material/skill/SKILL.md"
+
+[tool.hatch.build.targets.sdist]
+include = ["strata_material/", "package.json", "pyproject.toml", "skills/strata-material/SKILL.md", "README.md", "examples/", "tests/", "engine.test.js", "serve.js"]
+
+[tool.hatch.build.targets.sdist.force-include]
+"dist" = "dist"

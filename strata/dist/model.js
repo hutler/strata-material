@@ -39,6 +39,7 @@ export const controls = {
     slider('bevel', 'Ширина скоса, px при 1K', 4.5, 0, 12, 0.25),
     slider('faceChips', 'Сколы кирпича', 1, 0, 3, 0.05),
     slider('faceGrain', 'Зерно кирпича', 0.4, 0, 3, 0.05),
+    slider('facePits', 'Мелкие выбоины', 0, 0, 2, 0.05),
     slider('mortarChips', 'Сколы раствора', 0, 0, 3, 0.05),
     slider('mortarGrain', 'Зерно раствора', 0, 0, 3, 0.05),
     slider('detail', 'Микрорельеф', 0.35, 0, 1, 0.01),
@@ -117,5 +118,39 @@ export function brickRelief() {
 }
 
 export function brickNormals() {
-  return { ...defaultSettings().normal, profile: true, strength: 2 };
+  return { ...defaultSettings().normal, profile: true, strength: 2, facePits: 1 };
+}
+
+export function resolveSettings(input = {}, preset = 'generic', strict = true) {
+  const out = defaultSettings();
+  if (preset === 'brick') {
+    out.height = brickRelief();
+    out.normal = brickNormals();
+  } else if (preset === 'surface') {
+    out.normal = { ...out.normal, profile: true, strength: 2 };
+  } else if (preset !== 'generic') throw Error('Unknown preset: ' + preset);
+  if (!input || typeof input !== 'object' || Array.isArray(input))
+    throw Error('Settings must be a JSON object.');
+  if (strict)
+    for (const id of Object.keys(input)) {
+      if (!Object.hasOwn(controls, id)) throw Error('Unknown map in settings: ' + id);
+      if (!input[id] || typeof input[id] !== 'object' || Array.isArray(input[id]))
+        throw Error('Expected settings object for ' + id);
+      for (const key of Object.keys(input[id])) {
+        if (
+          !controls[id].some((spec) => spec.key === key) &&
+          !(id === 'height' && ['masks', 'detail'].includes(key))
+        )
+          throw Error('Unknown setting: ' + id + '.' + key);
+      }
+    }
+  for (const { id } of maps)
+    for (const spec of controls[id]) {
+      const value = input[id]?.[spec.key];
+      if (value !== undefined) out[id][spec.key] = checkedValue(spec, value);
+    }
+  if (input.height?.detail !== undefined && input.height.fine === undefined)
+    out.height.fine = legacyFine(input.height.detail);
+  if (input.height?.masks !== undefined) out.height.masks = checkedMasks(input.height.masks);
+  return out;
 }

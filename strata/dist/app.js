@@ -8,6 +8,7 @@ import {
   examples,
   brickRelief,
   brickNormals,
+  resolveSettings,
 } from './model.js';
 import { editMasks } from './mask-editor.js';
 import { MaterialView } from './view.js';
@@ -644,18 +645,6 @@ $('help').onclick = () =>
     '<div class="help-text"><p>Начните с образца или загрузите фотографию через «Импорт». Можно также перетащить файл на модель или вставить изображение из буфера обмена.</p><p>Выберите карту в нижней ленте. Режим 2D показывает её пиксели, а 3D объединяет цвет, нормали, гладкость, металличность и окклюзию на модели. Перетаскивайте модель для вращения, используйте колесо для масштаба.</p><p>Высота передаёт крупный рельеф, микрорельеф нормалей добавляет детали цвета. Осветление углублений и блики на фотографии могут исказить оценку. Для металла задайте его долю или загрузите маску вручную.</p><p>Собственную карту можно загрузить в любой канал. Для восстановления высоты из нормалей загрузите нормали OpenGL, выберите «Высота» и включите соответствующий переключатель. Опция DirectX меняет зелёный канал при выводе.</p><p>Бесшовный режим согласует противоположные края. Оцените стыки в режиме 2D. Рабочее разрешение — до 2048 пикселей по длинной стороне.</p><p>В меню «Проект» можно сохранить исходник с настройками, перенести рецепт через XML и обработать несколько фотографий. Изображения обрабатываются в браузере.</p></div>',
   );
 
-function validatedSettings(input) {
-  const out = defaultSettings();
-  for (const m of maps)
-    for (const spec of controls[m.id]) {
-      const value = input?.[m.id]?.[spec.key];
-      if (value !== undefined) out[m.id][spec.key] = checkedValue(spec, value);
-    }
-  if (input?.height?.detail !== undefined && input.height.fine === undefined)
-    out.height.fine = legacyFine(input.height.detail);
-  if (input?.height?.masks !== undefined) out.height.masks = checkedMasks(input.height.masks);
-  return out;
-}
 async function saveProject() {
   if (!state.image) throw Error('Сначала откройте материал.');
   const { image, name, filename, category, seamless } = state;
@@ -704,7 +693,7 @@ async function openProject(file, token) {
     throw Error('Выберите проект Strata версии 1.');
   const img = await fromDataURL(p.source),
     overrides = {},
-    settings = validatedSettings(p.settings);
+    settings = resolveSettings(p.settings ?? {}, 'generic', false);
   for (const m of maps)
     if (p.overrides?.[m.id])
       overrides[m.id] = (await fromDataURL(p.overrides[m.id], [img.width, img.height])).source;

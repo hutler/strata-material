@@ -1,5 +1,6 @@
 import { colorMask } from './color-mask.js';
 import { profileNormals } from './normal-profile.js';
+import { enhanceFacePits } from './face-pits.js';
 import { legacyFine } from './model.js';
 const clamp = (x, lo = 0, hi = 1) => Math.max(lo, Math.min(hi, x));
 const wrap = (n, size) => ((n % size) + size) % size;
@@ -127,7 +128,15 @@ function grayImage(values) {
   return out;
 }
 
-export function generate({ width: w, height: h, source, overrides = {}, settings: s, seamless = false }) {
+export function generate({
+  width: w,
+  height: h,
+  source,
+  overrides = {},
+  regionMask,
+  settings: s,
+  seamless = false,
+}) {
   const count = w * h,
     out = {};
   const prep = (data) => (seamless ? tileImage(data, w, h) : new Uint8ClampedArray(data));
@@ -151,6 +160,10 @@ export function generate({ width: w, height: h, source, overrides = {}, settings
     range = rangeOf(lum);
   const signal = lum.map((value) => (value - range.midpoint) * range.scale);
   const masks = (s.height.masks ?? []).map((mask, index) => {
+    if (regionMask && index === s.normal.maskSlot - 1) {
+      const pixels = seamless ? tileImage(regionMask, w, h) : regionMask;
+      return { weights: Uint8Array.from({ length: count }, (_, i) => pixels[i * 4]), offset: mask.offset };
+    }
     const forNormals = !loaded.normal && s.normal.profile && index === s.normal.maskSlot - 1;
     return mask.color && (forNormals || (!loaded.height && mask.offset !== 0))
       ? { weights: colorMask(base, mask), offset: mask.offset }
@@ -199,6 +212,8 @@ export function generate({ width: w, height: h, source, overrides = {}, settings
   const preparedNormal =
     loaded.normal ?? (mortar ? profileNormals(heights, mortar.weights, w, h, mortar.offset, s.normal) : null);
   const normal = preparedNormal ?? new Uint8ClampedArray(count * 4);
+  if (mortar && !loaded.normal && s.normal.facePits > 0 && s.normal.strength > 0)
+    enhanceFacePits(normal, base, mortar.weights, w, h, s.normal);
   const slopeX = new Float32Array(count),
     slopeY = new Float32Array(count);
   for (let y = 0; y < h; y++)

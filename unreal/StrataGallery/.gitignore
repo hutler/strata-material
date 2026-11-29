@@ -1,0 +1,7 @@
+DerivedDataCache/
+Intermediate/
+Saved/
+Binaries/
+.vs/
+__pycache__/
+Config/DefaultInput.ini

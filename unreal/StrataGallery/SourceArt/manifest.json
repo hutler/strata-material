@@ -1,0 +1,56 @@
+{
+  "Limewash": {
+    "BaseColor": "Limewash/T_Limewash_BaseColor.png",
+    "NormalDX": "Limewash/T_Limewash_NormalDX.png",
+    "AO": "Limewash/T_Limewash_AO.png",
+    "Roughness": "Limewash/T_Limewash_Roughness.png",
+    "Metallic": "Limewash/T_Limewash_Metallic.png",
+    "Height": "Limewash/T_Limewash_Height.png",
+    "ORM": "Limewash/T_Limewash_ORM.png"
+  },
+  "CastIron": {
+    "BaseColor": "CastIron/T_CastIron_BaseColor.png",
+    "NormalDX": "CastIron/T_CastIron_NormalDX.png",
+    "AO": "CastIron/T_CastIron_AO.png",
+    "Roughness": "CastIron/T_CastIron_Roughness.png",
+    "Metallic": "CastIron/T_CastIron_Metallic.png",
+    "Height": "CastIron/T_CastIron_Height.png",
+    "ORM": "CastIron/T_CastIron_ORM.png"
+  },
+  "Limestone": {
+    "BaseColor": "Limestone/T_Limestone_BaseColor.png",
+    "NormalDX": "Limestone/T_Limestone_NormalDX.png",
+    "AO": "Limestone/T_Limestone_AO.png",
+    "Roughness": "Limestone/T_Limestone_Roughness.png",
+    "Metallic": "Limestone/T_Limestone_Metallic.png",
+    "Height": "Limestone/T_Limestone_Height.png",
+    "ORM": "Limestone/T_Limestone_ORM.png"
+  },
+  "RedBrick": {
+    "BaseColor": "RedBrick/T_RedBrick_BaseColor.png",
+    "NormalDX": "RedBrick/T_RedBrick_NormalDX.png",
+    "AO": "RedBrick/T_RedBrick_AO.png",
+    "Roughness": "RedBrick/T_RedBrick_Roughness.png",
+    "Metallic": "RedBrick/T_RedBrick_Metallic.png",
+    "Height": "RedBrick/T_RedBrick_Height.png",
+    "ORM": "RedBrick/T_RedBrick_ORM.png"
+  },
+  "WoodPlanks": {
+    "BaseColor": "WoodPlanks/T_WoodPlanks_BaseColor.png",
+    "NormalDX": "WoodPlanks/T_WoodPlanks_NormalDX.png",
+    "AO": "WoodPlanks/T_WoodPlanks_AO.png",
+    "Roughness": "WoodPlanks/T_WoodPlanks_Roughness.png",
+    "Metallic": "WoodPlanks/T_WoodPlanks_Metallic.png",
+    "Height": "WoodPlanks/T_WoodPlanks_Height.png",
+    "ORM": "WoodPlanks/T_WoodPlanks_ORM.png"
+  },
+  "Slate": {
+    "BaseColor": "Slate/T_Slate_BaseColor.png",
+    "NormalDX": "Slate/T_Slate_NormalDX.png",
+    "AO": "Slate/T_Slate_AO.png",
+    "Roughness": "Slate/T_Slate_Roughness.png",
+    "Metallic": "Slate/T_Slate_Metallic.png",
+    "Height": "Slate/T_Slate_Height.png",
+    "ORM": "Slate/T_Slate_ORM.png"
+  }
+}

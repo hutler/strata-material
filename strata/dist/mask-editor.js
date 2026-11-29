@@ -3,10 +3,10 @@ import { defaultMask } from './model.js';
 
 // The editor samples the full-resolution processed base map, which is also
 // the exact input used by the worker for matching. Changes are staged until Apply.
-export function editMasks({ show, pixels, width, height, masks, onApply }) {
+export function editMasks({ show, pixels, width, height, masks, initialSlot = 0, onApply }) {
   const draft = structuredClone(masks);
   const points = [null, null];
-  let slot = 0;
+  let slot = initialSlot;
   show(
     'Пипетка высоты',
     `

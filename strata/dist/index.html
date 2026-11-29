@@ -50,7 +50,10 @@
             <div class="preview-actions">
               <div class="segmented" aria-label="Режим просмотра">
                 <button id="mode3d" aria-pressed="true">3D</button
-                ><button id="mode2d" aria-pressed="false">2D</button>
+                ><button id="mode2d" aria-pressed="false">2D</button
+                ><button id="mode-gray" aria-pressed="false" title="Нормали на нейтральной серой поверхности">
+                  Серый
+                </button>
               </div>
               <span class="small-rule"></span
               ><button
@@ -90,6 +93,9 @@
               ></label>
             </div>
             <div class="map-caption" id="map-caption" hidden></div>
+            <div class="gray-captions" id="gray-captions" hidden>
+              <span>Strata</span><span>Poly Haven</span>
+            </div>
             <div class="axis" aria-hidden="true">
               <svg viewBox="0 0 70 64">
                 <path d="M29 39V12" stroke="#8fb59d" />
@@ -119,6 +125,26 @@
               ><button id="camera-reset" class="icon-button" title="Сбросить вид" aria-label="Сбросить вид">
                 <i data-icon="frame"></i>
               </button>
+            </div>
+          </div>
+          <div id="gray-controls" hidden>
+            <div class="gray-line">
+              <label class="angle-label" for="light-angle"><i data-icon="sun"></i>Свет</label>
+              <input type="range" id="light-angle" min="0" max="359" value="150" aria-label="Азимут света" />
+              <output id="angle-value" for="light-angle">150°</output>
+              <button id="play-light" aria-pressed="false" class="btn">Вращать свет</button>
+            </div>
+            <div class="gray-line" id="ref-controls" hidden>
+              <label for="normal-source">Карта</label>
+              <select id="normal-source" class="dialog-select">
+                <option value="strata">Strata</option>
+                <option value="reference">Poly Haven</option>
+                <option value="both">Рядом</option>
+              </select>
+              <span
+                id="normal-error"
+                title="Средний угол между направлениями нормалей. Крутые участки заданы картой Poly Haven, порог наклона 20°."
+              ></span>
             </div>
           </div>
         </section>

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { generate } from './dist/engine.js';
 import { maps, defaultSettings } from './dist/model.js';
 import { colorMask, pickColor } from './dist/color-mask.js';
+import { profileNormals, angularError } from './dist/normal-profile.js';
 
 function pixels(w, h, fn) {
   const out = new Uint8ClampedArray(w * h * 4);
@@ -12,6 +13,50 @@ function pixels(w, h, fn) {
 function material(w, h, fn) {
   return { width: w, height: h, source: pixels(w, h, fn), overrides: {}, settings: defaultSettings() };
 }
+test('bevel width spreads the slope while brick and mortar gain act on their own region', () => {
+  const w = 1024,
+    h = 4,
+    mask = Uint8Array.from({ length: w * h }, (_, i) => (i % w < 512 ? 255 : 0));
+  const opts = { ...defaultSettings().normal, strength: 2 };
+  const field = Float32Array.from(mask, () => 0.5);
+  const sharp = profileNormals(field, mask, w, h, -0.76, { ...opts, bevel: 0 });
+  const round = profileNormals(field, mask, w, h, -0.76, { ...opts, bevel: 10 });
+  assert.ok(Math.abs(round[4 * 507] - 128) > Math.abs(sharp[4 * 507] - 128));
+  assert.ok(Math.abs(round[4 * 511] - 128) < Math.abs(sharp[4 * 511] - 128));
+  for (let i = 0; i < field.length; i++)
+    field[i] += 0.18 * Math.sin((i % w) * 0.45) + 0.08 * Math.sin((i % w) * 1.8);
+  const base = profileNormals(field, mask, w, h, -0.76, opts);
+  const region = (a, x) => a.slice(4 * x, 4 * (x + 30));
+  for (const [name, affected, other] of [
+    ['faceChips', 800, 200],
+    ['faceGrain', 800, 200],
+    ['mortarChips', 200, 800],
+    ['mortarGrain', 200, 800],
+  ]) {
+    const changed = profileNormals(field, mask, w, h, -0.76, { ...opts, [name]: 2.5 });
+    assert.notDeepEqual(region(changed, affected), region(base, affected), name);
+    assert.deepEqual(region(changed, other), region(base, other), name);
+  }
+});
+test('profile uses the selected sample, respects uploaded normals and retains DirectX orientation', () => {
+  const doc = material(257, 9, (x, y) => (x < 108 ? [120, 119, 111] : [125 + (x % 9), 77 + y, 55]));
+  doc.settings.height.masks[1].color = '#78776f';
+  const basic = generate(doc);
+  Object.assign(doc.settings.normal, { profile: true, maskSlot: 1 });
+  assert.deepEqual(generate(doc).normal, basic.normal);
+  doc.settings.normal.maskSlot = 2;
+  const gl = generate(doc);
+  assert.notDeepEqual(gl.normal, basic.normal);
+  assert.deepEqual(gl.height, basic.height);
+  doc.settings.normal.dx = true;
+  const dx = generate(doc);
+  assert.deepEqual(dx.edge, gl.edge);
+  assert.deepEqual(dx.ao, gl.ao);
+  assert.ok(angularError(dx.normal, gl.normal, true).mean < 0.00001);
+  doc.overrides.normal = basic.normal;
+  doc.settings.normal.dx = false;
+  assert.deepEqual(generate(doc).normal, basic.normal);
+});
 test('a sampled mortar mask lowers mortar and preserves similar-brightness red brick', () => {
   const doc = material(64, 32, (x) => (x < 12 ? [120, 118, 110] : [152, 109, 88]));
   const original = generate(doc);

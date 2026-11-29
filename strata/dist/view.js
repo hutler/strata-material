@@ -1,3 +1,4 @@
+import { GrayView } from './gray-view.js';
 // Orthographic ray casting keeps the material preview usable without a GPU.
 // Work in object space so normals and the light stay consistent when orbiting.
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -29,6 +30,7 @@ export class MaterialView {
     this.surface = document.createElement('canvas');
     this.surfaceCtx = this.surface.getContext('2d');
     this.texture = document.createElement('canvas');
+    this.gray = new GrayView();
     new ResizeObserver(() => this.schedule()).observe(canvas);
     canvas.addEventListener('pointerdown', (e) => {
       canvas.setPointerCapture(e.pointerId);
@@ -38,7 +40,7 @@ export class MaterialView {
       if (!this.drag) return;
       const dx = e.clientX - this.drag.x,
         dy = e.clientY - this.drag.y;
-      if (this.mode === '2d') {
+      if (this.mode !== '3d') {
         this.panX += dx;
         this.panY += dy;
       } else {
@@ -69,7 +71,7 @@ export class MaterialView {
       }[e.key];
       if (delta) {
         e.preventDefault();
-        if (this.mode === '2d') {
+        if (this.mode !== '3d') {
           this.panX += delta[0] * 200;
           this.panY += delta[1] * 200;
         } else {
@@ -88,10 +90,11 @@ export class MaterialView {
     this.pitch = 0.16;
     this.panX = this.panY = 0;
     this.spin = false;
+    this.gray.play = false;
     this.setZoom(1);
   }
   setZoom(z) {
-    this.zoom = clamp(z, 0.5, 2);
+    this.zoom = clamp(z, 0.5, this.mode === 'gray' ? 5 : 2);
     this.update();
     this.schedule();
   }
@@ -114,9 +117,13 @@ export class MaterialView {
     this.frame = requestAnimationFrame((time) => {
       this.frame = 0;
       if (this.spin && this.mode === '3d') this.yaw += Math.min(64, time - (this.last || time)) * 0.0003;
+      if (this.gray.play && this.mode === 'gray') {
+        this.gray.angle = (this.gray.angle + Math.min(64, time - (this.last || time)) * 0.035) % 360;
+        this.update();
+      }
       this.last = time;
       this.render();
-      if (this.spin && this.mode === '3d') this.schedule();
+      if ((this.spin && this.mode === '3d') || (this.gray.play && this.mode === 'gray')) this.schedule();
     });
   }
   render() {
@@ -134,6 +141,10 @@ export class MaterialView {
     const ctx = this.ctx;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, cw, ch);
+    if (this.mode === 'gray') {
+      this.gray.draw(ctx, cw, ch, this);
+      return;
+    }
     if (this.mode === '2d') {
       const scale = Math.min((cw - 28) / this.w, (ch - 74) / this.h) * this.zoom;
       const tw = this.w * scale,

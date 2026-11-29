@@ -1,4 +1,5 @@
 import { colorMask } from './color-mask.js';
+import { profileNormals } from './normal-profile.js';
 import { legacyFine } from './model.js';
 const clamp = (x, lo = 0, hi = 1) => Math.max(lo, Math.min(hi, x));
 const wrap = (n, size) => ((n % size) + size) % size;
@@ -149,6 +150,12 @@ export function generate({ width: w, height: h, source, overrides = {}, settings
   const lum = luminance(base),
     range = rangeOf(lum);
   const signal = lum.map((value) => (value - range.midpoint) * range.scale);
+  const masks = (s.height.masks ?? []).map((mask, index) => {
+    const forNormals = !loaded.normal && s.normal.profile && index === s.normal.maskSlot - 1;
+    return mask.color && (forNormals || (!loaded.height && mask.offset !== 0))
+      ? { weights: colorMask(base, mask), offset: mask.offset }
+      : null;
+  });
   let heights;
   if (loaded.height) heights = luminance(loaded.height);
   else {
@@ -176,28 +183,29 @@ export function generate({ width: w, height: h, source, overrides = {}, settings
     const coarse = blur(low, w, h, fineRadius * 4);
     const fineGain = s.height.fine ?? legacyFine(s.height.detail ?? 0.5);
     const gain = s.height.contrast * (s.height.invert ? -1 : 1);
-    const masks = (s.height.masks ?? [])
-      .filter((mask) => mask.color && mask.offset !== 0)
-      .map((mask) => ({ weights: colorMask(base, mask), offset: mask.offset }));
+    const heightMasks = masks.filter(Boolean);
     heights = estimate.map((v, i) => {
       const relief =
         coarse[i] * (s.height.coarse ?? 1) +
         (low[i] - coarse[i]) * (s.height.medium ?? 1) +
         (v - low[i]) * fineGain;
       let height = clamp(0.5 + gain * relief);
-      for (const { weights, offset } of masks) height += offset * (weights[i] / 255);
+      for (const { weights, offset } of heightMasks) height += offset * (weights[i] / 255);
       return clamp(height);
     });
   }
   out.height = grayImage(heights);
-  const normal = loaded.normal ?? new Uint8ClampedArray(count * 4);
+  const mortar = s.normal.profile && masks[s.normal.maskSlot - 1];
+  const preparedNormal =
+    loaded.normal ?? (mortar ? profileNormals(heights, mortar.weights, w, h, mortar.offset, s.normal) : null);
+  const normal = preparedNormal ?? new Uint8ClampedArray(count * 4);
   const slopeX = new Float32Array(count),
     slopeY = new Float32Array(count);
   for (let y = 0; y < h; y++)
     for (let x = 0; x < w; x++) {
       const i = y * w + x,
         p = 4 * i;
-      if (!loaded.normal) {
+      if (!preparedNormal) {
         const left = y * w + wrap(x - 1, w),
           right = y * w + ((x + 1) % w),
           up = wrap(y - 1, h) * w + x,

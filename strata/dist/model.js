@@ -27,6 +27,20 @@ export const controls = {
   ],
   normal: [
     slider('strength', 'Интенсивность', 3.2, 0, 8, 0.1),
+    toggle('profile', 'Скос и детали по маске'),
+    {
+      key: 'maskSlot',
+      name: 'Образец раствора',
+      value: 1,
+      options: ['Образец 1', 'Образец 2'],
+      min: 1,
+      max: 2,
+    },
+    slider('bevel', 'Ширина скоса, px при 1K', 4.5, 0, 12, 0.25),
+    slider('faceChips', 'Сколы кирпича', 1, 0, 3, 0.05),
+    slider('faceGrain', 'Зерно кирпича', 0.4, 0, 3, 0.05),
+    slider('mortarChips', 'Сколы раствора', 0, 0, 3, 0.05),
+    slider('mortarGrain', 'Зерно раствора', 0, 0, 3, 0.05),
     slider('detail', 'Микрорельеф', 0.35, 0, 1, 0.01),
     toggle('dx', 'Инверсия Y (DirectX)'),
   ],
@@ -81,6 +95,7 @@ export function legacyFine(detail) {
 }
 
 export function checkedValue(spec, value) {
+  if (spec.options && !Number.isInteger(value)) throw Error('Неизвестный вариант для «' + spec.name + '».');
   if (typeof spec.value === 'boolean' && typeof value === 'boolean') return value;
   if (typeof spec.value === 'number' && Number.isFinite(value) && value >= spec.min && value <= spec.max)
     return value;
@@ -99,4 +114,8 @@ export function brickRelief() {
   // A 3×3 sample from the vertical mortar joint at (194, 404) in brick.jpg.
   settings.masks[0] = { color: '#7f7b75', tolerance: 20, offset: -0.76 };
   return settings;
+}
+
+export function brickNormals() {
+  return { ...defaultSettings().normal, profile: true, strength: 2 };
 }

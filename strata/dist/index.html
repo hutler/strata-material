@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#141516" />
+    <title>Strata — мастерская материалов</title>
+    <link rel="stylesheet" href="./style.css" />
+    <link rel="icon" href="./assets/mark.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <header class="top">
+      <div class="top-inner">
+        <a class="brand" href="./" aria-label="Strata — мастерская материалов"
+          ><img src="./assets/mark.svg" alt="" />Strata</a
+        >
+        <span class="nav-rule"></span>
+        <nav aria-label="Навигация">
+          <button class="nav-item active" id="workshop"><i data-icon="workspace"></i>Мастерская</button
+          ><button class="nav-item" id="library"><i data-icon="grid"></i>Коллекция</button>
+        </nav>
+        <div class="top-right">
+          <button class="help-button" id="help"><i data-icon="help"></i><span>Справка</span></button
+          ><span class="nav-rule"></span
+          ><button class="project-button" id="project">
+            <i data-icon="folder"></i>Проект<i data-icon="chevron"></i>
+          </button>
+        </div>
+      </div>
+    </header>
+    <main>
+      <section class="material-head">
+        <div>
+          <div class="eyebrow"><span></span>МАТЕРИАЛ</div>
+          <h1 id="material-name">Слоистая скала</h1>
+          <div class="metadata">
+            <span id="category">Камень</span><b></b><span id="source-name">slate.jpg</span><b></b
+            ><span id="dimensions">1024 × 1024 px</span>
+          </div>
+        </div>
+        <div class="head-actions">
+          <button class="btn" id="import"><i data-icon="upload"></i>Импорт</button
+          ><button class="btn primary" id="export"><i data-icon="download"></i>Экспорт карт</button>
+        </div>
+      </section>
+      <div class="workspace">
+        <section class="panel preview" id="preview">
+          <div class="panel-head">
+            <h2><i data-icon="cube"></i>Предпросмотр</h2>
+            <div class="preview-actions">
+              <div class="segmented" aria-label="Режим просмотра">
+                <button id="mode3d" aria-pressed="true">3D</button
+                ><button id="mode2d" aria-pressed="false">2D</button>
+              </div>
+              <span class="small-rule"></span
+              ><button
+                id="expand"
+                class="icon-button"
+                title="Развернуть предпросмотр"
+                aria-label="Развернуть предпросмотр"
+              >
+                <i data-icon="expand"></i>
+              </button>
+            </div>
+          </div>
+          <div class="stage" id="stage">
+            <div class="stage-grid"></div>
+            <div id="cast-shadow"></div>
+            <canvas
+              id="viewport"
+              tabindex="0"
+              aria-label="Материал. Перетаскивайте или используйте клавиши со стрелками для вращения, плюс и минус для масштаба."
+            ></canvas>
+            <div class="stage-top">
+              <label class="stage-select"
+                ><i data-icon="sphere"></i
+                ><select id="shape" aria-label="Форма модели">
+                  <option value="sphere">Сфера</option>
+                  <option value="cube">Куб</option>
+                  <option value="plane">Плоскость</option></select
+                ><i data-icon="chevron"></i
+              ></label>
+              <label class="stage-select"
+                ><i data-icon="sun"></i
+                ><select id="light" aria-label="Освещение">
+                  <option value="studio">Студия</option>
+                  <option value="side">Боковой свет</option>
+                  <option value="soft">Мягкий свет</option></select
+                ><i data-icon="chevron"></i
+              ></label>
+            </div>
+            <div class="map-caption" id="map-caption" hidden></div>
+            <div class="axis" aria-hidden="true">
+              <svg viewBox="0 0 70 64">
+                <path d="M29 39V12" stroke="#8fb59d" />
+                <path d="m29 39 22 10" stroke="#c48673" />
+                <path d="M29 39 9 49" stroke="#7d9dbd" />
+                <circle cx="29" cy="39" r="2" fill="#bbb" />
+                <text x="26" y="9" fill="#8fb59d">Y</text>
+                <text x="55" y="53" fill="#c48673">X</text>
+                <text x="0" y="54" fill="#7d9dbd">Z</text>
+              </svg>
+            </div>
+            <div class="view-tools">
+              <button
+                class="icon-button"
+                id="rotate"
+                title="Автовращение"
+                aria-label="Автовращение"
+                aria-pressed="false"
+              >
+                <i data-icon="orbit"></i></button
+              ><span class="small-rule"></span
+              ><button id="smaller" class="icon-button" aria-label="Уменьшить">
+                <i data-icon="minus"></i></button
+              ><output id="zoom">100%</output
+              ><button id="larger" class="icon-button" aria-label="Увеличить"><i data-icon="plus"></i></button
+              ><span class="small-rule"></span
+              ><button id="camera-reset" class="icon-button" title="Сбросить вид" aria-label="Сбросить вид">
+                <i data-icon="frame"></i>
+              </button>
+            </div>
+          </div>
+        </section>
+        <section class="panel inspector">
+          <div class="panel-head">
+            <h2><i data-icon="sliders"></i>Параметры карты</h2>
+            <button
+              id="reset-map"
+              class="icon-button"
+              title="Сбросить параметры карты"
+              aria-label="Сбросить параметры карты"
+            >
+              <i data-icon="reset"></i>
+            </button>
+          </div>
+          <div class="inspector-body">
+            <div class="current-map">
+              <canvas id="current-thumb" width="72" height="72"></canvas>
+              <div>
+                <div class="eyebrow muted" id="map-code">NORMAL MAP</div>
+                <h3 id="map-name">Нормали</h3>
+              </div>
+            </div>
+            <div id="controls" class="controls"></div>
+          </div>
+          <div class="inspector-foot">
+            <button class="text-button" id="override"><i data-icon="import"></i>Загрузить свою карту</button
+            ><button
+              class="icon-button"
+              id="clear-override"
+              title="Вернуть расчёт карты"
+              aria-label="Вернуть расчёт карты"
+              hidden
+            >
+              <i data-icon="trash"></i>
+            </button>
+          </div>
+        </section>
+      </div>
+      <section class="map-section">
+        <div class="map-head">
+          <div>
+            <h2>Карты материала</h2>
+            <span class="count">7</span>
+          </div>
+          <label class="tile-toggle"
+            ><i data-icon="tile"></i>Бесшовный режим<input id="seamless" type="checkbox" role="switch" /><span
+              class="switch"
+            ></span
+          ></label>
+        </div>
+        <div id="map-list" class="map-list" role="group" aria-label="Выбор карты материала"></div>
+      </section>
+      <footer>
+        <span id="status" role="status"
+          ><span class="status-light"></span><span id="status-text">Подготовка материала…</span></span
+        ><span><i data-icon="cpu"></i>Локальная обработка</span>
+      </footer>
+    </main>
+    <input type="file" id="source-file" accept="image/png,image/jpeg,image/webp,image/bmp" hidden />
+    <input type="file" id="map-file" accept="image/png,image/jpeg,image/webp,image/bmp" hidden />
+    <input type="file" id="project-file" accept=".strata,.json,application/json" hidden />
+    <dialog id="modal">
+      <div class="dialog-head">
+        <h2 id="dialog-title"></h2>
+        <button class="icon-button" id="close-modal" title="Закрыть" aria-label="Закрыть">
+          <i data-icon="close"></i>
+        </button>
+      </div>
+      <div id="dialog-body"></div>
+    </dialog>
+    <div id="toast" role="status" hidden></div>
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>

@@ -10,6 +10,14 @@ Strata превращает фотографию поверхности в ре�
 
 Из каталога `strata` выполните `python -m pip install .`. Нужны Python 3.10+ и Node.js 20+ в PATH. Wheel включает ядро из веб-редактора и инструкции для ИИ. Команды можно вызывать из любого каталога. Pillow и NumPy устанавливаются вместе с пакетом.
 
+Для новых материалов этого проекта используем Strata. Цветовой исходник можно получить из фотографии или сгенерировать в ChatGPT. Например, из каталога `strata` эта команда запекает шесть карт кирпича для Unreal с теми же параметрами, что и в сцене Карнаки.
+
+```sh
+strata bake dist/assets/brick.jpg --preset brick --max-size 1024 --normal-y dx --maps base normal rough metal ao height --out ../.strata-output/brick
+```
+
+Пути к результатам записаны в `../.strata-output/brick/manifest.json`. Для других поверхностей начните с пресета `generic`, а для двух зон с маской используйте `surface`. При импорте в Unreal включите sRGB для Base Color, выберите Normalmap для готовой DirectX-нормали и оставьте Flip Green Channel выключенным. Для коллекции проекта скрипт подготовки упаковывает AO, Roughness и Metallic в каналы R, G и B. [Подготовка текстур Unreal](../unreal/StrataGallery/Tools/prepare_textures.py)
+
 ```sh
 strata describe --preset surface
 strata bake albedo.png --preset surface --mask joints.png --override height=height.png --maps normal rough ao --out material

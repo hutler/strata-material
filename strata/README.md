@@ -110,6 +110,8 @@ strata compare normal.png --reference dist/assets/brick-normal-gl.png --baseline
 
 Здесь оба варианта измерены при выключенном параметре «Мелкие выбоины». Для второго варианта веса сколов и зерна кирпича равны 1 и 0,4, у раствора оба равны нулю. Средние рассчитаны по направлениям декодированных единичных векторов в пространстве касательных. Эти значения относятся к указанной фотографии и маске.
 
+### Источники
+
 - Камень — [Rock 026, ambientCG](https://ambientcg.com/view?id=Rock026), [CC0](https://docs.ambientcg.com/license/).
 - Древесина — [Wood Planks Dirt, Rob Tuytel](https://polyhaven.com/a/wood_planks_dirt), [CC0](https://polyhaven.com/license).
 - Кирпич — [Red Brick 03, Rob Tuytel](https://polyhaven.com/a/red_brick_03), [CC0](https://polyhaven.com/license).

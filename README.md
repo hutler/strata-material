@@ -28,3 +28,9 @@ strata bake strata/dist/assets/brick.jpg --preset brick --max-size 1024 --normal
 ![Слева освещённая кирпичная кладка, в центре мощёная улица с аркой. Кадр переулка из Unreal Engine.](unreal/StrataGallery/Previews/Karnaca/Street_POM.png)
 
 [Кирпич в движении с POM и без него](unreal/StrataGallery/Previews/Karnaca/BrickMotion.webp) · [Как открыть сцену и пройти по переулку](unreal/StrataGallery/README.md)
+
+## Лицензия
+
+Код, документация и оригинальные материалы Strata, включая версию 0.2.0, доступны по [лицензии MIT](LICENSE).
+
+Исходные текстуры Red Brick 03 и Wood Planks Dirt от Poly Haven, эталонная карта нормалей кирпича и Rock 026 от ambientCG распространяются по CC0. [Источники и авторы](strata/README.md#источники) · [Условия Poly Haven](https://polyhaven.com/license) · [Условия ambientCG](https://docs.ambientcg.com/license/)

@@ -5,6 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "strata-material"
 version = "0.2.0"
+license = "MIT"
 description = "Generate and compare PBR texture maps using the Strata material engine"
 readme = "README.md"
 requires-python = ">=3.10"
